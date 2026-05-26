@@ -32,41 +32,22 @@ uint64_t get_hw_memsize() {
 */
 import "C"
 
-import (
-	"fmt"
-)
-
 type darwinMemoryReader struct{}
 
 // newPlatformMemoryReader is the factory entry point.
 func newPlatformMemoryReader(_ FileSystem) ProcessMemoryReader {
-	return &darwinMemoryReader{}
+	_ = "STUB: not implemented"
+	return *new(ProcessMemoryReader)
 }
 
 // Sample returns the current system memory statistics.
 func (d *darwinMemoryReader) Sample() (SystemMemory, error) {
-	total := uint64(C.get_hw_memsize())
-	if total == 0 {
-		return SystemMemory{}, fmt.Errorf("failed to get total memory via sysctl")
-	}
-
-	var vmStat C.vm_statistics64_data_t
-	if ret := C.get_vm_stats(&vmStat); ret != C.KERN_SUCCESS {
-		return SystemMemory{}, fmt.Errorf("failed to get host VM statistics: kern_return_t=%d", ret)
-	}
-
-	// Page size is usually 16384 (16kb) on M1/M2/M3 (ARM64) and 4096 (4kb) on Intel.
-	// C.vm_kernel_page_size handles this automatically.
-	pageSize := uint64(C.vm_kernel_page_size)
-
-	free := uint64(vmStat.free_count) * pageSize
-	inactive := uint64(vmStat.inactive_count) * pageSize
-	speculative := uint64(vmStat.speculative_count) * pageSize
-
-	// "Available" memory on macOS is generally considered to be:
-	// Free + Inactive (file cache that can be dropped) + Speculative
-	return SystemMemory{
-		Total:     total,
-		Available: free + inactive + speculative,
-	}, nil
+	_ = "STUB: not implemented"
+	return *new(SystemMemory), nil
 }
+
+// Page size is usually 16384 (16kb) on M1/M2/M3 (ARM64) and 4096 (4kb) on Intel.
+// C.vm_kernel_page_size handles this automatically.
+
+// "Available" memory on macOS is generally considered to be:
+// Free + Inactive (file cache that can be dropped) + Speculative

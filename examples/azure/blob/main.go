@@ -2,16 +2,11 @@ package main
 
 import (
 	"context"
-	"fmt"
-	"io"
 	"log"
-	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
 	"github.com/reugn/go-streams"
-	"github.com/reugn/go-streams/azure"
 	"github.com/reugn/go-streams/extension"
-	"github.com/reugn/go-streams/flow"
 )
 
 const (
@@ -48,77 +43,29 @@ func main() {
 	cleanUp(ctx, client)
 }
 
-func newBlobClient() *azblob.Client {
-	cred, err := azblob.NewSharedKeyCredential(azuriteAccountName, azuriteAccountKey)
-	if err != nil {
-		log.Fatal(err)
-	}
-	client, err := azblob.NewClientWithSharedKeyCredential(testServiceAddress, cred, nil)
-	if err != nil {
-		log.Fatal(err)
-	}
-	return client
-}
+func newBlobClient() *azblob.Client { _ = "STUB: not implemented"; return nil }
 
 func newBlobSource(ctx context.Context, client *azblob.Client) streams.Source {
-	return azure.NewBlobStorageSource(ctx, client, &azure.BlobStorageSourceConfig{
-		Container: testContainerName,
-	}, nil)
+	_ = "STUB: not implemented"
+	return *new(streams.Source)
 }
 
 func newBlobSink(ctx context.Context, client *azblob.Client) streams.Sink {
-	return azure.NewBlobStorageSink(ctx, client, &azure.BlobStorageSinkConfig{
-		Container: testContainerName,
-	}, nil)
+	_ = "STUB: not implemented"
+	return *new(streams.Sink)
 }
 
-func newChanSource() streams.Source {
-	data := []string{"aa", "b", "c"}
-	inputCh := make(chan any, 3)
-	for _, in := range data {
-		inputCh <- in
-	}
-	close(inputCh)
-	return extension.NewChanSource(inputCh)
-}
+func newChanSource() streams.Source { _ = "STUB: not implemented"; return *new(streams.Source) }
 
-func toBlobStorageFlow() streams.Flow {
-	return flow.NewMap(func(data string) *azure.BlobStorageObject {
-		return &azure.BlobStorageObject{
-			Key:  getKey(data),
-			Data: io.NopCloser(strings.NewReader(data)),
-		}
-	}, 1)
-}
+func toBlobStorageFlow() streams.Flow { _ = "STUB: not implemented"; return *new(streams.Flow) }
 
 func getKey(value string) string {
-	if len(value) > 1 {
-		// add a subfolder
-		return fmt.Sprintf("%s/%s.txt", value, value)
-	}
-	return fmt.Sprintf("%s.txt", value)
+	_ = "STUB: not implemented"
+
+	// add a subfolder
+	return ""
 }
 
-func readBlobStorageFlow() streams.Flow {
-	return flow.NewMap(func(blob *azure.BlobStorageObject) string {
-		defer blob.Data.Close()
-		data, err := io.ReadAll(blob.Data)
-		if err != nil {
-			log.Fatal(err)
-		}
-		return strings.ToUpper(string(data))
-	}, 1)
-}
+func readBlobStorageFlow() streams.Flow { _ = "STUB: not implemented"; return *new(streams.Flow) }
 
-func cleanUp(ctx context.Context, client *azblob.Client) {
-	log.Print("Deleting blobs...")
-
-	newBlobSource(ctx, client).
-		Via(flow.NewMap(func(blob *azure.BlobStorageObject) string {
-			if _, err := client.DeleteBlob(ctx, testContainerName, blob.Key, nil); err != nil {
-				log.Fatal(err)
-			}
-			return blob.Key
-		}, 1)).
-		To(extension.NewStdoutSink())
-}
+func cleanUp(ctx context.Context, client *azblob.Client) { _ = "STUB: not implemented"; return }

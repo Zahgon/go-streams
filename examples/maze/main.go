@@ -1,7 +1,6 @@
 package main
 
 import (
-	"math/rand"
 	"strings"
 	"time"
 
@@ -38,50 +37,19 @@ func main() {
 
 // move calculates the next position given the current position and a Move.
 // If the move is invalid (out of bounds), the original position is returned.
-func move(m Move, pos int) int {
-	switch {
-	case m == left && pos > 0:
-		return pos - 1
-	case m == right && pos < len(maze)-1:
-		return pos + 1
-	default:
-		return pos
-	}
-}
+func move(m Move, pos int) int { _ = "STUB: not implemented"; return 0 }
 
 // format marks the position with an X.
-func format(pos int) string {
-	return maze[:pos] + "X" + maze[pos+1:]
-}
+func format(pos int) string { _ = "STUB: not implemented"; return "" }
 
 // moveChan creates a channel that emits n random moves at the specified interval.
-func moveChan(interval time.Duration, n int) chan any {
-	outChan := make(chan any)
+func moveChan(interval time.Duration, n int) chan any { _ = "STUB: not implemented"; return nil }
 
-	go func() {
-		defer close(outChan)
-		// generate a sequence of moves
-		moves := generateRandomMoves(n)
-		for i := 0; i < n; i++ {
-			time.Sleep(interval)
-			// send the next move
-			outChan <- moves[i]
-		}
-	}()
+// generate a sequence of moves
 
-	return outChan
-}
+// send the next move
 
 // generateRandomMoves creates a random sequence of moves with length n.
-func generateRandomMoves(n int) []Move {
-	if n <= 0 {
-		return []Move{}
-	}
+func generateRandomMoves(n int) []Move { _ = "STUB: not implemented"; return nil }
 
-	moves := make([]Move, n)
-	for i := 0; i < n; i++ {
-		moves[i] = Move(rand.Intn(2)) //nolint:gosec
-	}
-
-	return moves
-}
+//nolint:gosec

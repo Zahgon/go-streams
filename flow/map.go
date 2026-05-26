@@ -1,9 +1,6 @@
 package flow
 
 import (
-	"fmt"
-	"sync"
-
 	"github.com/reugn/go-streams"
 )
 
@@ -36,71 +33,41 @@ var _ streams.Flow = (*Map[any, any])(nil)
 //
 // NewMap will panic if parallelism is less than 1.
 func NewMap[T, R any](mapFunction MapFunction[T, R], parallelism int) *Map[T, R] {
-	if parallelism < 1 {
-		panic(fmt.Sprintf("nonpositive Map parallelism: %d", parallelism))
-	}
-
-	mapFlow := &Map[T, R]{
-		mapFunction: mapFunction,
-		in:          make(chan any),
-		out:         make(chan any),
-		parallelism: parallelism,
-	}
-
-	// start processing stream elements
-	go mapFlow.stream()
-
-	return mapFlow
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// start processing stream elements
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (m *Map[T, R]) Via(flow streams.Flow) streams.Flow {
-	go m.transmit(flow)
-	return flow
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // To streams data to the given Sink and blocks until the Sink has completed
 // processing all data.
-func (m *Map[T, R]) To(sink streams.Sink) {
-	m.transmit(sink)
-	sink.AwaitCompletion()
-}
+func (m *Map[T, R]) To(sink streams.Sink) { _ = "STUB: not implemented"; return }
 
 // Out returns the output channel of the Map operator.
 func (m *Map[T, R]) Out() <-chan any {
-	return m.out
+	_ = "STUB: not implemented"
+
+	// In returns the input channel of the Map operator.
+	return nil
 }
 
-// In returns the input channel of the Map operator.
-func (m *Map[T, R]) In() chan<- any {
-	return m.in
-}
+func (m *Map[T, R]) In() chan<- any { _ = "STUB: not implemented"; return nil }
 
-func (m *Map[T, R]) transmit(inlet streams.Inlet) {
-	for element := range m.Out() {
-		inlet.In() <- element
-	}
-	close(inlet.In())
-}
+func (m *Map[T, R]) transmit(inlet streams.Inlet) { _ = "STUB: not implemented"; return }
 
 // stream reads elements from the input channel, applies the mapFunction
 // to each element, and sends the resulting element to the output channel.
 // It uses a pool of goroutines to process elements in parallel.
-func (m *Map[T, R]) stream() {
-	var wg sync.WaitGroup
-	// create a pool of worker goroutines
-	for i := 0; i < m.parallelism; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for element := range m.in {
-				m.out <- m.mapFunction(element.(T))
-			}
-		}()
-	}
+func (m *Map[T, R]) stream() { _ = "STUB: not implemented"; return }
 
-	// wait for worker goroutines to finish processing inbound elements
-	wg.Wait()
-	// close the output channel
-	close(m.out)
-}
+// create a pool of worker goroutines
+
+// wait for worker goroutines to finish processing inbound elements
+
+// close the output channel

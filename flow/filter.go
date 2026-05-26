@@ -1,9 +1,6 @@
 package flow
 
 import (
-	"fmt"
-	"sync"
-
 	"github.com/reugn/go-streams"
 )
 
@@ -40,73 +37,41 @@ var _ streams.Flow = (*Filter[any])(nil)
 //
 // NewFilter will panic if parallelism is less than 1.
 func NewFilter[T any](filterPredicate FilterPredicate[T], parallelism int) *Filter[T] {
-	if parallelism < 1 {
-		panic(fmt.Sprintf("nonpositive Filter parallelism: %d", parallelism))
-	}
-
-	filter := &Filter[T]{
-		filterPredicate: filterPredicate,
-		in:              make(chan any),
-		out:             make(chan any),
-		parallelism:     parallelism,
-	}
-
-	// start processing stream elements
-	go filter.stream()
-
-	return filter
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// start processing stream elements
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (f *Filter[T]) Via(flow streams.Flow) streams.Flow {
-	go f.transmit(flow)
-	return flow
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // To streams data to the given Sink and blocks until the Sink has completed
 // processing all data.
-func (f *Filter[T]) To(sink streams.Sink) {
-	f.transmit(sink)
-	sink.AwaitCompletion()
-}
+func (f *Filter[T]) To(sink streams.Sink) { _ = "STUB: not implemented"; return }
 
 // Out returns the output channel of the Filter operator.
 func (f *Filter[T]) Out() <-chan any {
-	return f.out
+	_ = "STUB: not implemented"
+
+	// In returns the input channel of the Filter operator.
+	return nil
 }
 
-// In returns the input channel of the Filter operator.
-func (f *Filter[T]) In() chan<- any {
-	return f.in
-}
+func (f *Filter[T]) In() chan<- any { _ = "STUB: not implemented"; return nil }
 
-func (f *Filter[T]) transmit(inlet streams.Inlet) {
-	for element := range f.Out() {
-		inlet.In() <- element
-	}
-	close(inlet.In())
-}
+func (f *Filter[T]) transmit(inlet streams.Inlet) { _ = "STUB: not implemented"; return }
 
 // stream reads elements from the input channel, filters them using the
 // filterPredicate, and sends the filtered elements to the output channel.
 // It uses a pool of goroutines to process elements in parallel.
-func (f *Filter[T]) stream() {
-	var wg sync.WaitGroup
-	// create a pool of worker goroutines
-	for i := 0; i < f.parallelism; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for element := range f.in {
-				if f.filterPredicate(element.(T)) {
-					f.out <- element
-				}
-			}
-		}()
-	}
+func (f *Filter[T]) stream() { _ = "STUB: not implemented"; return }
 
-	// wait for worker goroutines to finish processing inbound elements
-	wg.Wait()
-	// close the output channel
-	close(f.out)
-}
+// create a pool of worker goroutines
+
+// wait for worker goroutines to finish processing inbound elements
+
+// close the output channel

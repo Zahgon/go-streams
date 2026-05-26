@@ -1,7 +1,6 @@
 package flow
 
 import (
-	"sort"
 	"sync"
 	"time"
 
@@ -71,7 +70,8 @@ var _ streams.Flow = (*SlidingWindow[any])(nil)
 //
 // NewSlidingWindow panics if slidingInterval is larger than windowSize.
 func NewSlidingWindow[T any](windowSize, slidingInterval time.Duration) *SlidingWindow[T] {
-	return NewSlidingWindowWithOpts(windowSize, slidingInterval, SlidingWindowOpts[T]{})
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewSlidingWindowWithOpts returns a new SlidingWindow operator configured with the
@@ -86,121 +86,71 @@ func NewSlidingWindow[T any](windowSize, slidingInterval time.Duration) *Sliding
 // or the allowed lateness is larger than slidingInterval.
 func NewSlidingWindowWithOpts[T any](
 	windowSize, slidingInterval time.Duration, opts SlidingWindowOpts[T]) *SlidingWindow[T] {
-	if slidingInterval > windowSize {
-		panic("sliding interval is larger than window size")
-	}
-	if opts.AllowedLateness > slidingInterval {
-		panic("allowed lateness is larger than sliding interval")
-	}
-
-	slidingWindow := &SlidingWindow[T]{
-		windowSize:      windowSize,
-		slidingInterval: slidingInterval,
-		in:              make(chan any),
-		out:             make(chan any),
-		done:            make(chan struct{}),
-		opts:            opts,
-	}
-
-	// start processing stream elements
-	go slidingWindow.stream()
-
-	return slidingWindow
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// start processing stream elements
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (sw *SlidingWindow[T]) Via(flow streams.Flow) streams.Flow {
-	go sw.transmit(flow)
-	return flow
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // To streams data to the given Sink and blocks until the Sink has completed
 // processing all data.
-func (sw *SlidingWindow[T]) To(sink streams.Sink) {
-	sw.transmit(sink)
-	sink.AwaitCompletion()
-}
+func (sw *SlidingWindow[T]) To(sink streams.Sink) { _ = "STUB: not implemented"; return }
 
 // Out returns the output channel of the SlidingWindow operator.
 func (sw *SlidingWindow[T]) Out() <-chan any {
-	return sw.out
+	_ = "STUB: not implemented"
+
+	// In returns the input channel of the SlidingWindow operator.
+	return nil
 }
 
-// In returns the input channel of the SlidingWindow operator.
 func (sw *SlidingWindow[T]) In() chan<- any {
-	return sw.in
+	_ = "STUB: not implemented"
+
+	// transmit submits closed windows to the next Inlet.
+	return nil
 }
 
-// transmit submits closed windows to the next Inlet.
-func (sw *SlidingWindow[T]) transmit(inlet streams.Inlet) {
-	for window := range sw.out {
-		inlet.In() <- window
-	}
-	close(inlet.In())
-}
+func (sw *SlidingWindow[T]) transmit(inlet streams.Inlet) { _ = "STUB: not implemented"; return }
 
 // eventTime extracts the time from an element if the EventTimeExtractor is set.
 // Otherwise, the processing time is returned.
 func (sw *SlidingWindow[T]) eventTime(element T) time.Time {
-	if sw.opts.EventTimeExtractor == nil {
-		return time.Now()
-	}
-	return sw.opts.EventTimeExtractor(element)
+	_ = "STUB: not implemented"
+	return *new(time.Time)
 }
 
 // stream buffers the incoming elements by pushing them into the internal queue,
 // wrapping the original item into a timedElement along with its event time.
 // It starts a goroutine to capture and emit a new window every sliding interval
 // after receiving the first element.
-func (sw *SlidingWindow[T]) stream() {
-	processElement := func(element T) {
-		eventTime := sw.eventTime(element)
+func (sw *SlidingWindow[T]) stream() { _ = "STUB: not implemented"; return }
 
-		sw.mu.Lock()
-		defer sw.mu.Unlock()
+// skip events older than the window lower boundary
 
-		// skip events older than the window lower boundary
-		if eventTime.Before(sw.lowerBoundary) {
-			return
-		}
+// add the element to the internal queue
 
-		// add the element to the internal queue
-		timed := timedElement[T]{
-			element:   element,
-			eventTime: eventTime,
-		}
-		sw.queue = append(sw.queue, timed)
-	}
+// Read the first element from the input channel. Its event time will determine
+// the lower boundary for the first sliding window.
 
-	// Read the first element from the input channel. Its event time will determine
-	// the lower boundary for the first sliding window.
-	element, ok := <-sw.in
-	if !ok {
-		// The input channel has been closed by the upstream operator, indicating
-		// that no more data will be received. Signal the completion of the sliding
-		// window by closing the output channel and return.
-		close(sw.out)
-		return
-	}
+// The input channel has been closed by the upstream operator, indicating
+// that no more data will be received. Signal the completion of the sliding
+// window by closing the output channel and return.
 
-	// calculate the window start time and process the element
-	eventTime := sw.eventTime(element.(T))
-	var delta time.Duration
-	sw.lowerBoundary, delta = sw.calculateWindowStart(eventTime)
-	processElement(element.(T))
+// calculate the window start time and process the element
 
-	// start a goroutine to capture and emit a new window every
-	// sliding interval
-	go sw.emit(delta)
+// start a goroutine to capture and emit a new window every
+// sliding interval
 
-	// process incoming stream elements
-	for element := range sw.in {
-		processElement(element.(T))
-	}
+// process incoming stream elements
 
-	// signal upstream completion
-	close(sw.done)
-}
+// signal upstream completion
 
 // emit periodically captures and emits completed sliding windows every
 // sw.slidingInterval.
@@ -208,100 +158,51 @@ func (sw *SlidingWindow[T]) stream() {
 // AllowedLateness, EmitPartialWindow, and the time difference between the
 // start of the first window and the current time (delta).
 func (sw *SlidingWindow[T]) emit(delta time.Duration) {
-	defer close(sw.out)
+	_ = "STUB: not implemented"
 
 	// calculate the initial delay
-	initialDelay := sw.opts.AllowedLateness
-	if !sw.opts.EmitPartialWindow {
-		initialDelay += sw.windowSize - sw.slidingInterval - delta
-	}
-
-	// Wait for the first window iteration, using a timer.
-	// If sw.done is signaled before the timer expires, the function returns.
-	timer := time.NewTimer(initialDelay)
-	select {
-	case <-timer.C:
-	case <-sw.done:
-		timer.Stop()
-		if sw.opts.EmitPartialWindow {
-			sw.dispatchWindow()
-		}
-		return
-	}
-
-	// create a ticker for periodic emission of sliding windows
-	ticker := time.NewTicker(sw.slidingInterval)
-	defer ticker.Stop()
-
-	for {
-		select {
-		case <-ticker.C:
-			// dispatch the current window
-			sw.dispatchWindow()
-
-		case <-sw.done:
-			// on shutdown, dispatch one final window to ensure all remaining
-			// data is processed and return
-			sw.dispatchWindow()
-			return
-		}
-	}
+	return
 }
+
+// Wait for the first window iteration, using a timer.
+// If sw.done is signaled before the timer expires, the function returns.
+
+// create a ticker for periodic emission of sliding windows
+
+// dispatch the current window
+
+// on shutdown, dispatch one final window to ensure all remaining
+// data is processed and return
 
 // dispatchWindow is responsible for sending the elements in the current
 // window to the output channel and moving the window to the next position.
-func (sw *SlidingWindow[T]) dispatchWindow() {
-	sw.mu.Lock()
-	defer sw.mu.Unlock()
+func (sw *SlidingWindow[T]) dispatchWindow() { _ = "STUB: not implemented"; return }
 
-	// sort elements in the queue by their time
-	sort.Slice(sw.queue, func(i, j int) bool {
-		return sw.queue[i].eventTime.Before(sw.queue[j].eventTime)
-	})
+// sort elements in the queue by their time
 
-	// extract current window elements
-	windowElements := sw.extractWindowElements()
+// extract current window elements
 
-	// send elements downstream if the current window is not empty
-	if len(windowElements) > 0 {
-		sw.out <- windowElements
-	}
-}
+// send elements downstream if the current window is not empty
 
 // extractWindowElements extracts and returns elements from the sliding window that
 // fall within the current window. Elements newer than tick will not be included.
 // The sliding window queue is updated to remove previous interval elements.
 func (sw *SlidingWindow[T]) extractWindowElements() []T {
+	_ = "STUB: not implemented"
 	// Calculate the upper boundary of the current sliding window.
 	// Elements with the event time less than or equal to this boundary will be
 	// included.
-	upperBoundary := sw.lowerBoundary.Add(sw.windowSize)
-	// Advance the lower boundary of the sliding window by the sliding interval to
-	// define the start of the next window.
-	sw.lowerBoundary = sw.lowerBoundary.Add(sw.slidingInterval)
-
-	elements := make([]T, 0, len(sw.queue))
-	var remainingElements []timedElement[T]
-queueLoop:
-	for i, element := range sw.queue {
-		if remainingElements == nil && element.eventTime.After(sw.lowerBoundary) {
-			// copy remaining elements
-			remainingElements = make([]timedElement[T], len(sw.queue)-i)
-			_ = copy(remainingElements, sw.queue[i:])
-		}
-		switch {
-		case !element.eventTime.After(upperBoundary):
-			elements = append(elements, element.element)
-		default:
-			break queueLoop // we can break since the queue is ordered
-		}
-	}
-
-	// move the window
-	sw.queue = remainingElements
-
-	return elements
+	return nil
 }
+
+// Advance the lower boundary of the sliding window by the sliding interval to
+// define the start of the next window.
+
+// copy remaining elements
+
+// we can break since the queue is ordered
+
+// move the window
 
 // calculateWindowStart calculates the start time of the sliding window to
 // which the event belongs, and the duration between the event time and the
@@ -309,18 +210,11 @@ queueLoop:
 func (sw *SlidingWindow[T]) calculateWindowStart(
 	eventTime time.Time,
 ) (time.Time, time.Duration) {
-	if eventTime.IsZero() {
-		return eventTime, 0
-	}
-
-	// convert the event time to a Unix Nano timestamp
-	// (nanoseconds since epoch)
-	eventTimeNanos := eventTime.UnixNano()
-
-	// calculate the window start in nanoseconds
-	delta := eventTimeNanos % sw.slidingInterval.Nanoseconds()
-	windowStartNanos := eventTimeNanos - delta
-
-	return time.Unix(0, windowStartNanos).In(eventTime.Location()),
-		time.Duration(delta)
+	_ = "STUB: not implemented"
+	return *new(time.Time), *new(time.Duration)
 }
+
+// convert the event time to a Unix Nano timestamp
+// (nanoseconds since epoch)
+
+// calculate the window start in nanoseconds

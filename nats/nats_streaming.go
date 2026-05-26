@@ -2,12 +2,10 @@ package nats
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 
 	stan "github.com/nats-io/stan.go"
 	"github.com/reugn/go-streams"
-	"github.com/reugn/go-streams/flow"
 )
 
 // StreamingSource represents a NATS Streaming source connector.
@@ -28,78 +26,37 @@ var _ streams.Source = (*StreamingSource)(nil)
 func NewStreamingSource(ctx context.Context, conn stan.Conn,
 	subscriptionType stan.SubscriptionOption,
 	topics []string, logger *slog.Logger) *StreamingSource {
-	if logger == nil {
-		logger = slog.Default()
-	}
-	logger = logger.With(slog.Group("connector",
-		slog.String("name", "nats.streaming"),
-		slog.String("type", "source")))
-
-	streamingSource := &StreamingSource{
-		conn:             conn,
-		subscriptions:    []stan.Subscription{},
-		subscriptionType: subscriptionType,
-		topics:           topics,
-		out:              make(chan any),
-		logger:           logger,
-	}
-
-	// asynchronously consume data and send it downstream
-	go streamingSource.process(ctx)
-
-	return streamingSource
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// asynchronously consume data and send it downstream
 
 func (ns *StreamingSource) process(ctx context.Context) {
+	_ = "STUB: not implemented"
 	// bind all topic subscribers
-	for _, topic := range ns.topics {
-		subscription, err := ns.conn.Subscribe(topic, func(msg *stan.Msg) {
-			ns.out <- msg
-		}, ns.subscriptionType)
-		if err != nil {
-			ns.logger.Error("Failed to subscribe to topic",
-				slog.String("topic", topic),
-				slog.Any("error", err))
-			continue
-		}
-
-		ns.logger.Info("Subscribed to topic", slog.String("topic", topic))
-		ns.subscriptions = append(ns.subscriptions, subscription)
-	}
-
-	<-ctx.Done()
-
-	ns.logger.Info("Closing connector")
-	close(ns.out)
-	ns.unsubscribe() // unbind all topic subscriptions
-
-	if err := ns.conn.Close(); err != nil {
-		ns.logger.Warn("Error in conn.Close", slog.Any("error", err))
-	}
+	return
 }
 
-func (ns *StreamingSource) unsubscribe() {
-	for _, subscription := range ns.subscriptions {
-		if err := subscription.Unsubscribe(); err != nil {
-			ns.logger.Warn("Failed to remove subscription",
-				slog.Any("error", err))
-		}
-	}
-}
+// unbind all topic subscriptions
+
+func (ns *StreamingSource) unsubscribe() { _ = "STUB: not implemented"; return }
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (ns *StreamingSource) Via(operator streams.Flow) streams.Flow {
-	flow.DoStream(ns, operator)
-	return operator
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // Out returns the output channel of the StreamingSource connector.
 func (ns *StreamingSource) Out() <-chan any {
-	return ns.out
+	_ = "STUB: not implemented"
+
+	// StreamingSink represents a NATS Streaming sink connector.
+	// Deprecated: Use [JetStreamSink] instead.
+	return nil
 }
 
-// StreamingSink represents a NATS Streaming sink connector.
-// Deprecated: Use [JetStreamSink] instead.
 type StreamingSink struct {
 	conn  stan.Conn
 	topic string
@@ -114,61 +71,25 @@ var _ streams.Sink = (*StreamingSink)(nil)
 // NewStreamingSink returns a new [StreamingSink] connector.
 func NewStreamingSink(conn stan.Conn, topic string,
 	logger *slog.Logger) *StreamingSink {
-	if logger == nil {
-		logger = slog.Default()
-	}
-	logger = logger.With(slog.Group("connector",
-		slog.String("name", "nats.streaming"),
-		slog.String("type", "sink")))
-
-	streamingSink := &StreamingSink{
-		conn:   conn,
-		topic:  topic,
-		in:     make(chan any),
-		done:   make(chan struct{}),
-		logger: logger,
-	}
-
-	// begin processing upstream data
-	go streamingSink.process()
-
-	return streamingSink
+	_ = "STUB: not implemented"
+	return nil
 }
 
+// begin processing upstream data
+
 func (ns *StreamingSink) process() {
-	defer close(ns.done) // signal data processing completion
-
-	for msg := range ns.in {
-		var err error
-		switch message := msg.(type) {
-		case *stan.Msg:
-			err = ns.conn.Publish(ns.topic, message.Data)
-		case []byte:
-			err = ns.conn.Publish(ns.topic, message)
-		default:
-			ns.logger.Error("Unsupported message type",
-				slog.String("type", fmt.Sprintf("%T", message)))
-		}
-
-		if err != nil {
-			ns.logger.Error("Error processing message",
-				slog.Any("error", err))
-		}
-	}
-
-	ns.logger.Info("Closing connector")
-	if err := ns.conn.Close(); err != nil {
-		ns.logger.Warn("Error in conn.Close", slog.Any("error", err))
-	}
+	_ = "STUB: not implemented"
+	// signal data processing completion
+	return
 }
 
 // In returns the input channel of the StreamingSink connector.
 func (ns *StreamingSink) In() chan<- any {
-	return ns.in
+	_ = "STUB: not implemented"
+
+	// AwaitCompletion blocks until the StreamingSink connector has completed
+	// processing all the received data.
+	return nil
 }
 
-// AwaitCompletion blocks until the StreamingSink connector has completed
-// processing all the received data.
-func (ns *StreamingSink) AwaitCompletion() {
-	<-ns.done
-}
+func (ns *StreamingSink) AwaitCompletion() { _ = "STUB: not implemented"; return }

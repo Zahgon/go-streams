@@ -1,7 +1,6 @@
 package flow
 
 import (
-	"fmt"
 	"sync/atomic"
 	"time"
 
@@ -56,115 +55,53 @@ var _ streams.Flow = (*Throttler)(nil)
 // If elements or bufferSize are not positive, or if mode is not a supported
 // ThrottleMode, NewThrottler will panic.
 func NewThrottler(elements int, period time.Duration, bufferSize int, mode ThrottleMode) *Throttler {
-	if elements < 1 {
-		panic(fmt.Sprintf("nonpositive elements number: %d", elements))
-	}
-	if bufferSize < 1 {
-		panic(fmt.Sprintf("nonpositive buffer size: %d", bufferSize))
-	}
-	if mode != Discard && mode != Backpressure {
-		panic(fmt.Sprintf("unsupported ThrottleMode: %d", mode))
-	}
-
-	throttler := &Throttler{
-		maxElements: int64(elements),
-		period:      period,
-		mode:        mode,
-		in:          make(chan any),
-		out:         make(chan any, bufferSize),
-		quotaSignal: make(chan struct{}),
-		done:        make(chan struct{}),
-	}
-	go throttler.resetQuotaCounterLoop()
-	go throttler.buffer()
-
-	return throttler
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // quotaExceeded checks whether the quota per time unit has been exceeded.
-func (th *Throttler) quotaExceeded() bool {
-	return th.counter.Load() >= th.maxElements
-}
+func (th *Throttler) quotaExceeded() bool { _ = "STUB: not implemented"; return false }
 
 // resetQuotaCounterLoop resets the throttler quota counter every th.period
 // and notifies the downstream processing goroutine of the quota reset.
-func (th *Throttler) resetQuotaCounterLoop() {
-	ticker := time.NewTicker(th.period)
-	defer ticker.Stop()
+func (th *Throttler) resetQuotaCounterLoop() { _ = "STUB: not implemented"; return }
 
-	for {
-		select {
-		case <-ticker.C:
-			th.counter.Store(0)
-			th.notifyQuotaReset() // send quota reset
-
-		case <-th.done:
-			return
-		}
-	}
-}
+// send quota reset
 
 // notifyQuotaReset notifies the downstream processor with quota reset.
-func (th *Throttler) notifyQuotaReset() {
-	select {
-	case th.quotaSignal <- struct{}{}:
-	default:
-	}
-}
+func (th *Throttler) notifyQuotaReset() { _ = "STUB: not implemented"; return }
 
 // buffer buffers incoming elements from the in channel by sending them
 // to the out channel, adhering to the configured ThrottleMode.
-func (th *Throttler) buffer() {
-	switch th.mode {
-	case Discard:
-		for element := range th.in {
-			select {
-			case th.out <- element:
-			default:
-			}
-		}
-	case Backpressure:
-		for element := range th.in {
-			th.out <- element
-		}
-	}
-	close(th.out)
-}
+func (th *Throttler) buffer() { _ = "STUB: not implemented"; return }
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (th *Throttler) Via(flow streams.Flow) streams.Flow {
-	go th.streamPortioned(flow)
-	return flow
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // To streams data to the given Sink and blocks until the Sink has completed
 // processing all data.
-func (th *Throttler) To(sink streams.Sink) {
-	th.streamPortioned(sink)
-	sink.AwaitCompletion()
-}
+func (th *Throttler) To(sink streams.Sink) { _ = "STUB: not implemented"; return }
 
 // Out returns the output channel of the Throttler operator.
 func (th *Throttler) Out() <-chan any {
-	return th.out
+	_ = "STUB: not implemented"
+
+	// In returns the input channel of the Throttler operator.
+	return nil
 }
 
-// In returns the input channel of the Throttler operator.
 func (th *Throttler) In() chan<- any {
-	return th.in
+	_ = "STUB: not implemented"
+
+	// streamPortioned streams elements to the given Inlet, enforcing a quota.
+	// Elements are sent to inlet.In() until th.out is closed. If the quota is exceeded,
+	// the function blocks until a quota reset signal is received on th.quotaSignal.
+	return nil
 }
 
-// streamPortioned streams elements to the given Inlet, enforcing a quota.
-// Elements are sent to inlet.In() until th.out is closed. If the quota is exceeded,
-// the function blocks until a quota reset signal is received on th.quotaSignal.
-func (th *Throttler) streamPortioned(inlet streams.Inlet) {
-	for element := range th.out {
-		if th.quotaExceeded() {
-			<-th.quotaSignal // wait for quota reset
-		}
-		th.counter.Add(1)
-		inlet.In() <- element
-	}
-	close(th.done)
-	close(inlet.In())
-}
+func (th *Throttler) streamPortioned(inlet streams.Inlet) { _ = "STUB: not implemented"; return }
+
+// wait for quota reset

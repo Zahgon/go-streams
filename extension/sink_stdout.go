@@ -1,8 +1,6 @@
 package extension
 
 import (
-	"fmt"
-
 	"github.com/reugn/go-streams"
 )
 
@@ -16,31 +14,18 @@ type StdoutSink struct {
 var _ streams.Sink = (*StdoutSink)(nil)
 
 // NewStdoutSink returns a new StdoutSink connector.
-func NewStdoutSink() *StdoutSink {
-	stdoutSink := &StdoutSink{
-		in:   make(chan any),
-		done: make(chan struct{}),
-	}
+func NewStdoutSink() *StdoutSink { _ = "STUB: not implemented"; return nil }
 
-	// asynchronously process stream data
-	go stdoutSink.process()
+// asynchronously process stream data
 
-	return stdoutSink
-}
-
-func (stdout *StdoutSink) process() {
-	defer close(stdout.done)
-	for elem := range stdout.in {
-		fmt.Println(elem)
-	}
-}
+func (stdout *StdoutSink) process() { _ = "STUB: not implemented"; return }
 
 // In returns the input channel of the StdoutSink connector.
 func (stdout *StdoutSink) In() chan<- any {
-	return stdout.in
+	_ = "STUB: not implemented"
+
+	// AwaitCompletion blocks until the StdoutSink has processed all received data.
+	return nil
 }
 
-// AwaitCompletion blocks until the StdoutSink has processed all received data.
-func (stdout *StdoutSink) AwaitCompletion() {
-	<-stdout.done
-}
+func (stdout *StdoutSink) AwaitCompletion() { _ = "STUB: not implemented"; return }

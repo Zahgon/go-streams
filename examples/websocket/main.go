@@ -17,20 +17,7 @@ type wsServer struct {
 	upgrader  websocket.Upgrader
 }
 
-func startWsServer() {
-	upgrader := websocket.Upgrader{
-		CheckOrigin: func(_ *http.Request) bool {
-			return true
-		},
-	}
-	server := &wsServer{
-		clients:   make(map[*websocket.Conn]bool),
-		broadcast: make(chan any),
-		upgrader:  upgrader,
-	}
-
-	go server.init()
-}
+func startWsServer() { _ = "STUB: not implemented"; return }
 
 func (server *wsServer) init() {
 	http.HandleFunc("/ws", server.handleConnections)
@@ -54,50 +41,13 @@ func (server *wsServer) init() {
 }
 
 func (server *wsServer) handleConnections(w http.ResponseWriter, r *http.Request) {
-	conn, err := server.upgrader.Upgrade(w, r, nil)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer func() {
-		_ = conn.Close()
-	}()
-	server.clients[conn] = true
-
-	for {
-		messageType, payload, err := conn.ReadMessage()
-		if err != nil {
-			log.Printf("Error in ReadMessage: %s", err)
-			delete(server.clients, conn)
-			break
-		}
-
-		wsMessage := ws.Message{
-			MsgType: messageType,
-			Payload: payload,
-		}
-
-		log.Printf("Broadcasting message: %s", string(wsMessage.Payload))
-		time.Sleep(time.Second)
-
-		server.broadcast <- wsMessage
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
-func (server *wsServer) handleMessages() {
-	for {
-		msg := <-server.broadcast
-		for client := range server.clients {
-			m := msg.(ws.Message)
-			err := client.WriteMessage(m.MsgType, m.Payload)
-			if err != nil {
-				log.Printf("Error in WriteMessage: %s", err)
-				// close the client and remove it from the list
-				_ = client.Close()
-				delete(server.clients, client)
-			}
-		}
-	}
-}
+func (server *wsServer) handleMessages() { _ = "STUB: not implemented"; return }
+
+// close the client and remove it from the list
 
 func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

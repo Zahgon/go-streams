@@ -18,51 +18,30 @@ type PassThrough struct {
 var _ streams.Flow = (*PassThrough)(nil)
 
 // NewPassThrough returns a new PassThrough operator.
-func NewPassThrough() *PassThrough {
-	passThrough := &PassThrough{
-		in:  make(chan any),
-		out: make(chan any),
-	}
+func NewPassThrough() *PassThrough { _ = "STUB: not implemented"; return nil }
 
-	// start processing stream elements
-	go passThrough.stream()
-
-	return passThrough
-}
+// start processing stream elements
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (pt *PassThrough) Via(flow streams.Flow) streams.Flow {
-	go pt.transmit(flow)
-	return flow
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // To streams data to the given Sink and blocks until the Sink has completed
 // processing all data.
-func (pt *PassThrough) To(sink streams.Sink) {
-	pt.transmit(sink)
-	sink.AwaitCompletion()
-}
+func (pt *PassThrough) To(sink streams.Sink) { _ = "STUB: not implemented"; return }
 
 // Out returns the output channel of the PassThrough operator.
 func (pt *PassThrough) Out() <-chan any {
-	return pt.out
+	_ = "STUB: not implemented"
+
+	// In returns the input channel of the PassThrough operator.
+	return nil
 }
 
-// In returns the input channel of the PassThrough operator.
-func (pt *PassThrough) In() chan<- any {
-	return pt.in
-}
+func (pt *PassThrough) In() chan<- any { _ = "STUB: not implemented"; return nil }
 
-func (pt *PassThrough) transmit(inlet streams.Inlet) {
-	for element := range pt.Out() {
-		inlet.In() <- element
-	}
-	close(inlet.In())
-}
+func (pt *PassThrough) transmit(inlet streams.Inlet) { _ = "STUB: not implemented"; return }
 
-func (pt *PassThrough) stream() {
-	for element := range pt.in {
-		pt.out <- element
-	}
-	close(pt.out)
-}
+func (pt *PassThrough) stream() { _ = "STUB: not implemented"; return }

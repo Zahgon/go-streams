@@ -12,5 +12,6 @@ type ProcessMemoryReader interface {
 
 // NewProcessMemoryReader creates a new process memory reader.
 func NewProcessMemoryReader(fs FileSystem) ProcessMemoryReader {
-	return newPlatformMemoryReader(fs)
+	_ = "STUB: not implemented"
+	return *new(ProcessMemoryReader)
 }

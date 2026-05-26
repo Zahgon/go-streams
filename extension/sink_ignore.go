@@ -11,27 +11,22 @@ type IgnoreSink struct {
 var _ streams.Sink = (*IgnoreSink)(nil)
 
 // NewIgnoreSink returns a new IgnoreSink connector.
-func NewIgnoreSink() *IgnoreSink {
-	ignoreSink := &IgnoreSink{
-		in: make(chan any),
-	}
+func NewIgnoreSink() *IgnoreSink { _ = "STUB: not implemented"; return nil }
 
-	// asynchronously process stream data
-	go ignoreSink.process()
+// asynchronously process stream data
 
-	return ignoreSink
-}
-
-func (ignore *IgnoreSink) process() {
-	drainChan(ignore.in)
-}
+func (ignore *IgnoreSink) process() { _ = "STUB: not implemented"; return }
 
 // In returns the input channel of the IgnoreSink connector.
 func (ignore *IgnoreSink) In() chan<- any {
-	return ignore.in
+	_ = "STUB: not implemented"
+
+	// AwaitCompletion is a no-op for the IgnoreSink.
+	return nil
 }
 
-// AwaitCompletion is a no-op for the IgnoreSink.
 func (ignore *IgnoreSink) AwaitCompletion() {
+	_ = "STUB: not implemented"
 	// no-op
+	return
 }

@@ -2,7 +2,6 @@ package extension
 
 import (
 	"github.com/reugn/go-streams"
-	"github.com/reugn/go-streams/flow"
 )
 
 // ChanSource represents an inbound connector that creates a stream of
@@ -14,23 +13,23 @@ type ChanSource struct {
 var _ streams.Source = (*ChanSource)(nil)
 
 // NewChanSource returns a new ChanSource connector.
-func NewChanSource(in chan any) *ChanSource {
-	return &ChanSource{in}
-}
+func NewChanSource(in chan any) *ChanSource { _ = "STUB: not implemented"; return nil }
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (cs *ChanSource) Via(operator streams.Flow) streams.Flow {
-	flow.DoStream(cs, operator)
-	return operator
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // Out returns the output channel of the ChanSource connector.
 func (cs *ChanSource) Out() <-chan any {
-	return cs.in
+	_ = "STUB: not implemented"
+
+	// ChanSink represents an outbound connector that writes streaming data
+	// to a channel.
+	return nil
 }
 
-// ChanSink represents an outbound connector that writes streaming data
-// to a channel.
 type ChanSink struct {
 	Out chan any
 }
@@ -38,16 +37,18 @@ type ChanSink struct {
 var _ streams.Sink = (*ChanSink)(nil)
 
 // NewChanSink returns a new ChanSink connector.
-func NewChanSink(out chan any) *ChanSink {
-	return &ChanSink{out}
-}
+func NewChanSink(out chan any) *ChanSink { _ = "STUB: not implemented"; return nil }
 
 // In returns the input channel of the ChanSink connector.
 func (ch *ChanSink) In() chan<- any {
-	return ch.Out
+	_ = "STUB: not implemented"
+
+	// AwaitCompletion is a no-op for the ChanSink.
+	return nil
 }
 
-// AwaitCompletion is a no-op for the ChanSink.
 func (ch *ChanSink) AwaitCompletion() {
+	_ = "STUB: not implemented"
 	// no-op
+	return
 }

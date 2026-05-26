@@ -1,10 +1,6 @@
 package flow
 
 import (
-	"fmt"
-	"log/slog"
-	"math"
-	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -60,205 +56,78 @@ func newResourceMonitor(
 	cpuMode CPUUsageMode,
 	memoryReader func() (float64, error),
 ) *ResourceMonitor {
-	rm := &ResourceMonitor{
-		sampleInterval:   sampleInterval,
-		cpuMode:          cpuMode,
-		memoryReader:     memoryReader,
-		updateIntervalCh: make(chan time.Duration, 1),
-		done:             make(chan struct{}),
-	}
-
-	// Initialize with empty stats
-	rm.stats.Store(&ResourceStats{
-		Timestamp: time.Now(),
-	})
-
-	rm.initSampler(cpuMode)
-	rm.initMemoryReader()
-	rm.setMemoryReader(memoryReader)
-
-	rm.wg.Add(1)
-	go rm.monitor()
-	return rm
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Initialize with empty stats
 
 // GetStats returns the most recent resource usage statistics.
 // The returned data is thread-safe and represents a consistent snapshot.
 func (rm *ResourceMonitor) GetStats() ResourceStats {
-	val := rm.stats.Load()
-	if val == nil {
-		return ResourceStats{}
-	}
-	return *val
+	_ = "STUB: not implemented"
+	return *new(ResourceStats)
 }
 
 // GetMode returns the current CPU monitoring strategy.
 func (rm *ResourceMonitor) GetMode() CPUUsageMode {
-	rm.mu.Lock()
-	defer rm.mu.Unlock()
-	return rm.cpuMode
+	_ = "STUB: not implemented"
+	return *new(CPUUsageMode)
 }
 
 // SetMode changes the CPU monitoring strategy if possible.
 // Allows switching between heuristic and measured modes.
-func (rm *ResourceMonitor) SetMode(newMode CPUUsageMode) {
-	rm.mu.Lock()
-	defer rm.mu.Unlock()
+func (rm *ResourceMonitor) SetMode(newMode CPUUsageMode) { _ = "STUB: not implemented"; return }
 
-	// No change needed
-	if newMode == rm.cpuMode {
-		return
-	}
+// No change needed
 
-	switch newMode {
-	case CPUUsageModeMeasured:
-		// Try to switch to measured mode
-		if sampler, err := sysmonitor.NewCPUSampler(sysmonitor.OSFileSystem{}); err == nil {
-			rm.sampler = sampler
-			rm.cpuMode = CPUUsageModeMeasured
-		} else {
-			slog.Error("failed to switch to measured mode", "error", err)
-		}
-	case CPUUsageModeHeuristic:
-		rm.sampler = sysmonitor.NewGoroutineHeuristicSampler()
-		rm.cpuMode = CPUUsageModeHeuristic
-	}
-}
+// Try to switch to measured mode
 
 // initSampler initializes the appropriate CPU usage sampler.
 // Uses measured mode by default if available
-func (rm *ResourceMonitor) initSampler(mode CPUUsageMode) {
-	switch mode {
-	case CPUUsageModeHeuristic:
-		rm.sampler = sysmonitor.NewGoroutineHeuristicSampler()
-		rm.cpuMode = CPUUsageModeHeuristic
-	case CPUUsageModeMeasured:
-		if sampler, err := sysmonitor.NewCPUSampler(sysmonitor.OSFileSystem{}); err == nil {
-			rm.sampler = sampler
-			rm.cpuMode = CPUUsageModeMeasured
-			return
-		}
-		// fall back if measured unavailable
-		rm.sampler = sysmonitor.NewGoroutineHeuristicSampler()
-		rm.cpuMode = CPUUsageModeHeuristic
-	default:
-		// Unknown mode: best-effort measured with fallback
-		if sampler, err := sysmonitor.NewCPUSampler(sysmonitor.OSFileSystem{}); err == nil {
-			rm.sampler = sampler
-			rm.cpuMode = CPUUsageModeMeasured
-			return
-		}
-		rm.sampler = sysmonitor.NewGoroutineHeuristicSampler()
-		rm.cpuMode = CPUUsageModeHeuristic
-	}
-}
+func (rm *ResourceMonitor) initSampler(mode CPUUsageMode) { _ = "STUB: not implemented"; return }
+
+// fall back if measured unavailable
+
+// Unknown mode: best-effort measured with fallback
 
 // initMemoryReader initializes the system memory reader.
 // This reader is reused across all sampling operations.
-func (rm *ResourceMonitor) initMemoryReader() {
-	rm.memoryReaderInstance = sysmonitor.NewProcessMemoryReader(sysmonitor.OSFileSystem{})
-}
+func (rm *ResourceMonitor) initMemoryReader() { _ = "STUB: not implemented"; return }
 
 // setMemoryReader safely updates the custom memory reader if provided.
 func (rm *ResourceMonitor) setMemoryReader(reader func() (float64, error)) {
-	if reader == nil {
-		return
-	}
-	rm.mu.Lock()
-	rm.memoryReader = reader
-	rm.mu.Unlock()
+	_ = "STUB: not implemented"
+	return
 }
 
 // monitor runs the continuous resource sampling loop.
 // Handles dynamic interval changes and graceful shutdown.
-func (rm *ResourceMonitor) monitor() {
-	ticker := time.NewTicker(rm.sampleInterval)
-	defer ticker.Stop()
-	defer rm.wg.Done()
-
-	for {
-		select {
-		case <-rm.done:
-			return
-		case d := <-rm.updateIntervalCh:
-			rm.mu.Lock()
-			if d != rm.sampleInterval {
-				rm.sampleInterval = d
-				ticker.Stop()
-				ticker = time.NewTicker(rm.sampleInterval)
-				rm.sample()
-			}
-			rm.mu.Unlock()
-		case <-ticker.C:
-			rm.sample()
-		}
-	}
-}
+func (rm *ResourceMonitor) monitor() { _ = "STUB: not implemented"; return }
 
 // sample collects current CPU, memory, and goroutine statistics.
 // Updates the atomic stats pointer with the latest measurements.
-func (rm *ResourceMonitor) sample() {
-	stats := &ResourceStats{
-		Timestamp:      time.Now(),
-		GoroutineCount: runtime.NumGoroutine(),
-	}
+func (rm *ResourceMonitor) sample() { _ = "STUB: not implemented"; return }
 
-	// Memory Usage
-	switch {
-	// Check if a custom memory reader is provided
-	case rm.memoryReader != nil:
-		func() {
-			defer func() {
-				if r := recover(); r != nil {
-					slog.Error("panic in custom memory reader", "panic", r)
-				}
-			}()
-			if mem, err := rm.memoryReader(); err == nil {
-				stats.MemoryUsedPercent = mem
-			}
-		}()
-	case rm.memoryReaderInstance != nil:
-		if memStats, err := rm.memoryReaderInstance.Sample(); err == nil && memStats.Total > 0 {
-			used := memStats.Total - memStats.Available
-			stats.MemoryUsedPercent = float64(used) / float64(memStats.Total) * 100
-		}
-	default:
-		// Fallback to runtime memory stats
-		var m runtime.MemStats
-		runtime.ReadMemStats(&m)
-		if m.Sys > 0 {
-			stats.MemoryUsedPercent = float64(m.Alloc) / float64(m.Sys) * 100
-		}
-	}
+// Memory Usage
 
-	// CPU Usage
-	stats.CPUUsagePercent = rm.sampler.Sample(rm.sampleInterval)
+// Check if a custom memory reader is provided
 
-	rm.stats.Store(stats)
-}
+// Fallback to runtime memory stats
+
+// CPU Usage
 
 // getSampleInterval thread-safe getter of the current sample interval.
 func (rm *ResourceMonitor) getSampleInterval() time.Duration {
-	rm.mu.Lock()
-	defer rm.mu.Unlock()
-	return rm.sampleInterval
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // setInterval updates the sampling frequency dynamically.
-func (rm *ResourceMonitor) setInterval(d time.Duration) {
-	select {
-	case rm.updateIntervalCh <- d:
-	case <-rm.done:
-	}
-}
+func (rm *ResourceMonitor) setInterval(d time.Duration) { _ = "STUB: not implemented"; return }
 
 // stop terminates the monitoring goroutine gracefully.
-func (rm *ResourceMonitor) stop() {
-	rm.closeOnce.Do(func() {
-		close(rm.done)
-	})
-	rm.wg.Wait()
-}
+func (rm *ResourceMonitor) stop() { _ = "STUB: not implemented"; return }
 
 // globalMonitorRegistry manages the singleton ResourceMonitor instance.
 // Provides shared access with reference counting and automatic cleanup.
@@ -287,121 +156,50 @@ func (r *monitorRegistry) Acquire(
 	cpuMode CPUUsageMode,
 	memReader func() (float64, error),
 ) resourceMonitor {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-
-	// Validate the requested interval
-	if requestedInterval <= 0 {
-		panic(fmt.Sprintf("resource monitor: invalid interval %v, must be positive", requestedInterval))
-	}
-
-	// Cancel pending stop if we are resurrecting within the grace period
-	if r.stopTimer != nil {
-		_ = r.stopTimer.Stop()
-		r.stopTimer = nil
-	}
-
-	// Register the requested interval
-	r.intervalRefs[requestedInterval]++
-
-	// Calculate global minimum
-	requiredMin := r.calculateMinInterval()
-
-	if r.instance == nil {
-		r.instance = newResourceMonitor(requiredMin, cpuMode, memReader)
-		r.currentMin = requiredMin
-	} else {
-		// Check if we need to upgrade the existing instance
-		if cpuMode > r.instance.GetMode() {
-			r.instance.SetMode(cpuMode)
-		}
-
-		// Apply custom memory reader if provided
-		if memReader != nil {
-			r.instance.setMemoryReader(memReader)
-		}
-
-		// Adjust interval if this new user needs it faster
-		if requiredMin != r.currentMin {
-			r.instance.setInterval(requiredMin)
-			r.currentMin = requiredMin
-		}
-	}
-
-	return &sharedMonitorHandle{
-		monitor:  r.instance,
-		interval: requestedInterval,
-		registry: r,
-	}
+	_ = "STUB: not implemented"
+	return *new(resourceMonitor)
 }
+
+// Validate the requested interval
+
+// Cancel pending stop if we are resurrecting within the grace period
+
+// Register the requested interval
+
+// Calculate global minimum
+
+// Check if we need to upgrade the existing instance
+
+// Apply custom memory reader if provided
+
+// Adjust interval if this new user needs it faster
 
 // release decrements the reference count for a sampling interval.
 // Initiates cleanup when no consumers remain.
-func (r *monitorRegistry) release(interval time.Duration) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+func (r *monitorRegistry) release(interval time.Duration) { _ = "STUB: not implemented"; return }
 
-	r.intervalRefs[interval]--
-	if r.intervalRefs[interval] <= 0 {
-		delete(r.intervalRefs, interval)
-	}
+// Start grace period timer
 
-	if len(r.intervalRefs) == 0 {
-		// Start grace period timer
-		if r.stopTimer == nil {
-			r.stopTimer = time.AfterFunc(monitorIdleTimeout, func() {
-				r.cleanup()
-			})
-		}
-		return
-	}
-
-	// If we still have users, check if we can slow down (release pressure)
-	newMin := r.calculateMinInterval()
-	if newMin != r.currentMin && r.instance != nil {
-		r.instance.setInterval(newMin)
-		r.currentMin = newMin
-	}
-}
+// If we still have users, check if we can slow down (release pressure)
 
 // cleanup stops and destroys the monitor instance.
 // Called after the idle timeout when no consumers remain.
-func (r *monitorRegistry) cleanup() {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+func (r *monitorRegistry) cleanup() { _ = "STUB: not implemented"; return }
 
-	// Double check we are still empty
-	if len(r.intervalRefs) == 0 && r.instance != nil {
-		r.instance.stop()
-		r.instance = nil
-	}
-	r.stopTimer = nil
-}
+// Double check we are still empty
 
 // calculateMinInterval finds the fastest sampling rate required by any consumer.
 // Returns a default interval when no consumers are registered.
 func (r *monitorRegistry) calculateMinInterval() time.Duration {
-	if len(r.intervalRefs) == 0 {
-		return time.Second
-	}
-	minInterval := time.Duration(math.MaxInt64)
-	for d := range r.intervalRefs {
-		if d < minInterval {
-			minInterval = d
-		}
-	}
-	return minInterval
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // getInstanceSampleInterval returns the current instance's sample interval in a thread-safe manner.
 // Returns 0 if no instance exists.
 func (r *monitorRegistry) getInstanceSampleInterval() time.Duration {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.instance == nil {
-		return 0
-	}
-	return r.instance.getSampleInterval()
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // sharedMonitorHandle provides consumers with access to the shared monitor.
@@ -415,12 +213,9 @@ type sharedMonitorHandle struct {
 
 // GetStats returns resource statistics from the shared monitor.
 func (h *sharedMonitorHandle) GetStats() ResourceStats {
-	return h.monitor.GetStats()
+	_ = "STUB: not implemented"
+	return *new(ResourceStats)
 }
 
 // Close releases this consumer's reference to the shared monitor.
-func (h *sharedMonitorHandle) Close() {
-	h.once.Do(func() {
-		h.registry.release(h.interval)
-	})
-}
+func (h *sharedMonitorHandle) Close() { _ = "STUB: not implemented"; return }

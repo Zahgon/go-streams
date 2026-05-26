@@ -2,13 +2,10 @@ package redis
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
-	"strings"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/reugn/go-streams"
-	"github.com/reugn/go-streams/flow"
 )
 
 // StreamSource represents a Redis stream source connector.
@@ -46,95 +43,39 @@ func NewStreamSource(ctx context.Context, redisClient *redis.Client,
 	readGroupArgs *redis.XReadGroupArgs, groupCreateArgs *XGroupCreateArgs,
 	logger *slog.Logger,
 ) (*StreamSource, error) {
-	if groupCreateArgs != nil {
+	_ = "STUB: not implemented"
+	return nil,
+
 		// Create a new consumer group uniquely identified by <group> for the stream
 		// stored at <stream>.
 		// By default, the XGROUP CREATE command expects that the target stream exists,
 		// and returns an error when it doesn't.
-		var err error
-		if groupCreateArgs.MkStream {
-			err = redisClient.XGroupCreateMkStream(
-				ctx,
-				groupCreateArgs.Stream,
-				groupCreateArgs.Group,
-				groupCreateArgs.StartID).Err()
-		} else {
-			err = redisClient.XGroupCreate(
-				ctx,
-				groupCreateArgs.Stream,
-				groupCreateArgs.Group,
-				groupCreateArgs.StartID).Err()
-		}
-		if err != nil {
-			return nil, fmt.Errorf("failed to create consumer group: %w", err)
-		}
-	}
-
-	if logger == nil {
-		logger = slog.Default()
-	}
-	logger = logger.With(slog.Group("connector",
-		slog.String("name", "redis.stream"),
-		slog.String("type", "source")))
-
-	source := &StreamSource{
-		redisClient:     redisClient,
-		readGroupArgs:   readGroupArgs,
-		groupCreateArgs: groupCreateArgs,
-		out:             make(chan any),
-		logger:          logger,
-	}
-
-	// asynchronously consume data and send it downstream
-	go source.process(ctx)
-
-	return source, nil
+		nil
 }
 
-func (rs *StreamSource) process(ctx context.Context) {
-loop:
-	for {
-		select {
-		case <-ctx.Done():
-			break loop
-		default:
-			// The XREADGROUP command is a special version of the XREAD command with
-			// support for consumer groups.
-			entries, err := rs.redisClient.XReadGroup(ctx, rs.readGroupArgs).Result()
-			if err != nil {
-				rs.logger.Error("Error in client.XReadGroup", slog.Any("error", err))
-				if strings.HasPrefix(err.Error(), "NOGROUP") {
-					break loop
-				}
-			}
-			// route incoming messages downstream
-			for _, stream := range entries {
-				for _, message := range stream.Messages {
-					rs.out <- &message
-				}
-			}
-		}
-	}
+// asynchronously consume data and send it downstream
 
-	rs.logger.Info("Closing connector")
-	close(rs.out)
-	if err := rs.redisClient.Close(); err != nil {
-		rs.logger.Warn("Error in client.Close", slog.Any("error", err))
-	}
-}
+func (rs *StreamSource) process(ctx context.Context) { _ = "STUB: not implemented"; return }
+
+// The XREADGROUP command is a special version of the XREAD command with
+// support for consumer groups.
+
+// route incoming messages downstream
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (rs *StreamSource) Via(operator streams.Flow) streams.Flow {
-	flow.DoStream(rs, operator)
-	return operator
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // Out returns the output channel of the StreamSource connector.
 func (rs *StreamSource) Out() <-chan any {
-	return rs.out
+	_ = "STUB: not implemented"
+
+	// StreamSink represents a Redis stream sink connector.
+	return nil
 }
 
-// StreamSink represents a Redis stream sink connector.
 type StreamSink struct {
 	redisClient *redis.Client
 	stream      string
@@ -152,70 +93,35 @@ var _ streams.Sink = (*StreamSink)(nil)
 // provided redis.Client.
 func NewStreamSink(ctx context.Context, redisClient *redis.Client,
 	stream string, logger *slog.Logger) *StreamSink {
-	if logger == nil {
-		logger = slog.Default()
-	}
-	logger = logger.With(slog.Group("connector",
-		slog.String("name", "redis.stream"),
-		slog.String("type", "sink")))
-
-	sink := &StreamSink{
-		redisClient: redisClient,
-		stream:      stream,
-		in:          make(chan any),
-		done:        make(chan struct{}),
-		logger:      logger,
-	}
-
-	// begin processing upstream data
-	go sink.process(ctx)
-
-	return sink
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// begin processing upstream data
 
 func (rs *StreamSink) process(ctx context.Context) {
-	defer close(rs.done) // signal data processing completion
-
-	for msg := range rs.in {
-		switch message := msg.(type) {
-		case *redis.XMessage:
-			rs.xAdd(ctx, &redis.XAddArgs{
-				Stream: rs.stream, // use the target stream name
-				Values: message.Values,
-			})
-		case map[string]any:
-			rs.xAdd(ctx, &redis.XAddArgs{
-				Stream: rs.stream,
-				Values: message,
-			})
-		default:
-			rs.logger.Error("Unsupported message type",
-				slog.String("type", fmt.Sprintf("%T", message)))
-		}
-	}
-
-	rs.logger.Info("Closing connector")
-	if err := rs.redisClient.Close(); err != nil {
-		rs.logger.Warn("Error in client.Close", slog.Any("error", err))
-	}
+	_ = "STUB: not implemented"
+	// signal data processing completion
+	return
 }
+
+// use the target stream name
 
 // xAdd appends the message to the target stream.
 func (rs *StreamSink) xAdd(ctx context.Context, args *redis.XAddArgs) {
+	_ = "STUB: not implemented"
 	// Streams are an append-only data structure. The fundamental write
 	// command, called XADD, appends a new entry to the specified stream.
-	if err := rs.redisClient.XAdd(ctx, args).Err(); err != nil {
-		rs.logger.Error("Error in client.XAdd", slog.Any("error", err))
-	}
+	return
 }
 
 // In returns the input channel of the StreamSink connector.
 func (rs *StreamSink) In() chan<- any {
-	return rs.in
+	_ = "STUB: not implemented"
+
+	// AwaitCompletion blocks until the StreamSink connector has completed
+	// processing all the received data.
+	return nil
 }
 
-// AwaitCompletion blocks until the StreamSink connector has completed
-// processing all the received data.
-func (rs *StreamSink) AwaitCompletion() {
-	<-rs.done
-}
+func (rs *StreamSink) AwaitCompletion() { _ = "STUB: not implemented"; return }

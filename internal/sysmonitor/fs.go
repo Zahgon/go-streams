@@ -2,7 +2,6 @@ package sysmonitor
 
 import (
 	"io/fs"
-	"os"
 )
 
 // FileSystem abstracts file system operations for testing
@@ -15,9 +14,11 @@ type FileSystem interface {
 type OSFileSystem struct{}
 
 func (OSFileSystem) ReadFile(name string) ([]byte, error) {
-	return os.ReadFile(name)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (OSFileSystem) Open(name string) (fs.File, error) {
-	return os.Open(name)
+	_ = "STUB: not implemented"
+	return *new(fs.File), nil
 }

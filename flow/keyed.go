@@ -53,106 +53,67 @@ var _ streams.Flow = (*Keyed[int, any])(nil)
 func NewKeyed[K comparable, V any](
 	keySelector func(V) K, operators ...func() streams.Flow,
 ) *Keyed[K, V] {
-	if len(operators) == 0 {
-		panic("at least one operator supplier is required")
-	}
-
-	keyedFlow := &Keyed[K, V]{
-		keySelector: keySelector,
-		keyedFlows:  make(map[K]streams.Flow),
-		operators:   operators,
-		in:          make(chan any),
-		out:         make(chan any),
-	}
-
-	// start stream processing
-	go keyedFlow.stream()
-
-	return keyedFlow
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// start stream processing
 
 // stream routes incoming elements to keyed workflows and consolidates
 // the results into the output channel of the Keyed flow.
-func (k *Keyed[K, V]) stream() {
-	var wg sync.WaitGroup
-	for element := range k.in {
-		// extract element's key using the selector
-		key := k.keySelector(element.(V))
-		// retrieve the keyed flow for the key
-		keyedFlow := k.getKeyedFlow(key, &wg)
-		// send the element downstream
-		keyedFlow.In() <- element
-	}
+func (k *Keyed[K, V]) stream() { _ = "STUB: not implemented"; return }
 
-	// close all keyed streams
-	for _, keyedFlow := range k.keyedFlows {
-		close(keyedFlow.In())
-	}
+// extract element's key using the selector
 
-	// wait for all keyed streams to complete
-	wg.Wait()
-	close(k.out)
-}
+// retrieve the keyed flow for the key
+
+// send the element downstream
+
+// close all keyed streams
+
+// wait for all keyed streams to complete
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (k *Keyed[K, V]) Via(flow streams.Flow) streams.Flow {
-	go k.transmit(flow)
-	return flow
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // To streams data to the given Sink and blocks until the Sink has completed
 // processing all data.
-func (k *Keyed[K, V]) To(sink streams.Sink) {
-	k.transmit(sink)
-	sink.AwaitCompletion()
-}
+func (k *Keyed[K, V]) To(sink streams.Sink) { _ = "STUB: not implemented"; return }
 
 // Out returns the output channel of the Keyed operator.
 func (k *Keyed[K, V]) Out() <-chan any {
-	return k.out
+	_ = "STUB: not implemented"
+
+	// In returns the input channel of the Keyed operator.
+	return nil
 }
 
-// In returns the input channel of the Keyed operator.
 func (k *Keyed[K, V]) In() chan<- any {
-	return k.in
+	_ = "STUB: not implemented"
+
+	// transmit submits keyed elements to the next Inlet.
+	return nil
 }
 
-// transmit submits keyed elements to the next Inlet.
-func (k *Keyed[K, V]) transmit(inlet streams.Inlet) {
-	for keyed := range k.out {
-		inlet.In() <- keyed
-	}
-	close(inlet.In())
-}
+func (k *Keyed[K, V]) transmit(inlet streams.Inlet) { _ = "STUB: not implemented"; return }
 
 // getKeyedFlow retrieves a keyed workflow associated with the provided key.
 // If the workflow has not yet been initiated, it will be created and a
 // goroutine will be launched to handle the stream.
 func (k *Keyed[K, V]) getKeyedFlow(key K, wg *sync.WaitGroup) streams.Flow {
+	_ = "STUB: not implemented"
 	// try to retrieve the keyed flow from the map
-	keyedWorkflow, ok := k.keyedFlows[key]
-	if !ok { // this is the first element for the key
-		wg.Add(1)
-
-		// build the workflow
-		keyedWorkflow = k.operators[0]()
-		workflowTail := keyedWorkflow
-		for _, operatorFactory := range k.operators[1:] {
-			workflowTail = workflowTail.Via(operatorFactory())
-		}
-
-		// start a goroutine to forward processed elements from the
-		// keyed workflow to the output channel
-		go func() {
-			defer wg.Done()
-			for e := range workflowTail.Out() {
-				k.out <- e
-			}
-		}()
-
-		// associate the key with the workflow
-		k.keyedFlows[key] = keyedWorkflow
-	}
-
-	return keyedWorkflow
+	return *new(streams.Flow)
 }
+
+// this is the first element for the key
+
+// build the workflow
+
+// start a goroutine to forward processed elements from the
+// keyed workflow to the output channel
+
+// associate the key with the workflow

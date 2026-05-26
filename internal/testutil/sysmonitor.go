@@ -1,8 +1,6 @@
 package testutil
 
 import (
-	"errors"
-	"io"
 	"io/fs"
 )
 
@@ -14,20 +12,13 @@ type MockFileSystem struct {
 }
 
 func (m *MockFileSystem) ReadFile(name string) ([]byte, error) {
-	if content, ok := m.Files[name]; ok {
-		return content, nil
-	}
-	return nil, errors.New("file not found")
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (m *MockFileSystem) Open(name string) (fs.File, error) {
-	if err, ok := m.OpenErrs[name]; ok {
-		return nil, err
-	}
-	if content, ok := m.Files[name]; ok {
-		return &mockFile{content: content, pos: 0}, nil
-	}
-	return nil, errors.New("file not found")
+	_ = "STUB: not implemented"
+	return *new(fs.File), nil
 }
 
 // mockFile implements fs.File for testing.
@@ -36,19 +27,11 @@ type mockFile struct {
 	pos     int
 }
 
-func (f *mockFile) Read(p []byte) (n int, err error) {
-	if f.pos >= len(f.content) {
-		return 0, io.EOF
-	}
-	n = copy(p, f.content[f.pos:])
-	f.pos += n
-	return n, nil
-}
+func (f *mockFile) Read(p []byte) (n int, err error) { _ = "STUB: not implemented"; return 0, nil }
 
-func (f *mockFile) Close() error {
-	return nil
-}
+func (f *mockFile) Close() error { _ = "STUB: not implemented"; return nil }
 
 func (f *mockFile) Stat() (fs.FileInfo, error) {
-	return nil, errors.New("Stat not implemented")
+	_ = "STUB: not implemented"
+	return *new(fs.FileInfo), nil
 }

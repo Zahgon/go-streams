@@ -1,9 +1,6 @@
 package flow
 
 import (
-	"fmt"
-	"sync"
-
 	"github.com/reugn/go-streams"
 )
 
@@ -36,74 +33,41 @@ var _ streams.Flow = (*FlatMap[any, any])(nil)
 //
 // NewFlatMap will panic if parallelism is less than 1.
 func NewFlatMap[T, R any](flatMapFunction FlatMapFunction[T, R], parallelism int) *FlatMap[T, R] {
-	if parallelism < 1 {
-		panic(fmt.Sprintf("nonpositive FlatMap parallelism: %d", parallelism))
-	}
-
-	flatMap := &FlatMap[T, R]{
-		flatMapFunction: flatMapFunction,
-		in:              make(chan any),
-		out:             make(chan any),
-		parallelism:     parallelism,
-	}
-
-	// start processing stream elements
-	go flatMap.stream()
-
-	return flatMap
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// start processing stream elements
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (fm *FlatMap[T, R]) Via(flow streams.Flow) streams.Flow {
-	go fm.transmit(flow)
-	return flow
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // To streams data to the given Sink and blocks until the Sink has completed
 // processing all data.
-func (fm *FlatMap[T, R]) To(sink streams.Sink) {
-	fm.transmit(sink)
-	sink.AwaitCompletion()
-}
+func (fm *FlatMap[T, R]) To(sink streams.Sink) { _ = "STUB: not implemented"; return }
 
 // Out returns the output channel of the FlatMap operator.
 func (fm *FlatMap[T, R]) Out() <-chan any {
-	return fm.out
+	_ = "STUB: not implemented"
+
+	// In returns the input channel of the FlatMap operator.
+	return nil
 }
 
-// In returns the input channel of the FlatMap operator.
-func (fm *FlatMap[T, R]) In() chan<- any {
-	return fm.in
-}
+func (fm *FlatMap[T, R]) In() chan<- any { _ = "STUB: not implemented"; return nil }
 
-func (fm *FlatMap[T, R]) transmit(inlet streams.Inlet) {
-	for element := range fm.Out() {
-		inlet.In() <- element
-	}
-	close(inlet.In())
-}
+func (fm *FlatMap[T, R]) transmit(inlet streams.Inlet) { _ = "STUB: not implemented"; return }
 
 // stream reads elements from the input channel, applies the flatMapFunction
 // to each element, and sends the resulting elements to the output channel.
 // It uses a pool of goroutines to process elements in parallel.
-func (fm *FlatMap[T, R]) stream() {
-	var wg sync.WaitGroup
-	// create a pool of worker goroutines
-	for i := 0; i < fm.parallelism; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for element := range fm.in {
-				result := fm.flatMapFunction(element.(T))
-				for _, item := range result {
-					fm.out <- item
-				}
-			}
-		}()
-	}
+func (fm *FlatMap[T, R]) stream() { _ = "STUB: not implemented"; return }
 
-	// wait for worker goroutines to finish processing inbound elements
-	wg.Wait()
-	// close the output channel
-	close(fm.out)
-}
+// create a pool of worker goroutines
+
+// wait for worker goroutines to finish processing inbound elements
+
+// close the output channel

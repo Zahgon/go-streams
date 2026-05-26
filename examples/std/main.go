@@ -1,8 +1,6 @@
 package main
 
 import (
-	"fmt"
-	"strconv"
 	"time"
 
 	ext "github.com/reugn/go-streams/extension"
@@ -13,9 +11,7 @@ type message struct {
 	msg string
 }
 
-func (msg *message) String() string {
-	return msg.msg
-}
+func (msg *message) String() string { _ = "STUB: not implemented"; return "" }
 
 func main() {
 	source := ext.NewChanSource(tickerChan(time.Second))
@@ -27,18 +23,6 @@ func main() {
 		To(sink)
 }
 
-func quote(msg *message) *message {
-	msg.msg = fmt.Sprintf("%q", msg.msg)
-	return msg
-}
+func quote(msg *message) *message { _ = "STUB: not implemented"; return nil }
 
-func tickerChan(interval time.Duration) chan any {
-	outChan := make(chan any)
-	go func() {
-		ticker := time.NewTicker(interval)
-		for t := range ticker.C {
-			outChan <- &message{msg: strconv.FormatInt(t.UnixMilli(), 10)}
-		}
-	}()
-	return outChan
-}
+func tickerChan(interval time.Duration) chan any { _ = "STUB: not implemented"; return nil }

@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"math/rand"
-	"strings"
 	"sync/atomic"
 	"time"
 
@@ -14,23 +13,19 @@ import (
 // Demo of adaptive throttling with CPU-intensive work.
 // T1 throttles on CPU > 0.01%, T2 throttles on Memory > 50%.
 
-func editMessage(msg string) string {
-	return strings.ToUpper(msg)
-}
+func editMessage(msg string) string { _ = "STUB: not implemented"; return "" }
 
-func addTimestamp(msg string) string {
-	return fmt.Sprintf("[%s] %s", time.Now().Format("15:04:05"), msg)
-}
+func addTimestamp(msg string) string { _ = "STUB: not implemented"; return "" }
 
 // cpuIntensiveWork simulates processing load that affects CPU usage
 func cpuIntensiveWork(msg string) string {
+	_ = "STUB: not implemented"
 	// Simulate CPU-intensive work (hashing-like computation)
-	var checksum uint64
-	for i := 0; i < 200000; i++ { // Increased from 50000 to 200000 for more CPU load
-		checksum += uint64(len(msg)) * uint64(i) //nolint:gosec
-	}
-	return msg
+	return ""
 }
+
+// Increased from 50000 to 200000 for more CPU load
+//nolint:gosec
 
 func main() {
 	var messagesProcessed atomic.Int64

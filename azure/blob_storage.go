@@ -2,16 +2,13 @@ package azure
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"log/slog"
-	"sync"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blockblob"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/container"
 	"github.com/reugn/go-streams"
-	"github.com/reugn/go-streams/flow"
 )
 
 // BlobStorageSourceConfig represents the configuration options for the Azure
@@ -42,101 +39,43 @@ var _ streams.Source = (*BlobStorageSource)(nil)
 // them as a [BlobStorageObject] through the output channel.
 func NewBlobStorageSource(ctx context.Context, client *azblob.Client,
 	config *BlobStorageSourceConfig, logger *slog.Logger) *BlobStorageSource {
-
-	if logger == nil {
-		logger = slog.Default()
-	}
-	logger = logger.With(slog.Group("connector",
-		slog.String("name", "azure.blob"),
-		slog.String("type", "source")))
-
-	blobSource := &BlobStorageSource{
-		client:          client,
-		containerClient: client.ServiceClient().NewContainerClient(config.Container),
-		config:          config,
-		out:             make(chan any),
-		logger:          logger,
-	}
-
-	// read objects and send them downstream
-	go blobSource.listBlobs(ctx)
-
-	return blobSource
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (s *BlobStorageSource) listBlobs(ctx context.Context) {
-	s.listBlobsHierarchy(ctx, &s.config.Prefix, nil)
+// read objects and send them downstream
 
-	s.logger.Info("Blob iteration completed")
-	close(s.out)
-}
+func (s *BlobStorageSource) listBlobs(ctx context.Context) { _ = "STUB: not implemented"; return }
 
 func (s *BlobStorageSource) listBlobsHierarchy(ctx context.Context, prefix, marker *string) {
-	pager := s.containerClient.NewListBlobsHierarchyPager("/",
-		&container.ListBlobsHierarchyOptions{
-			Prefix: prefix,
-			Marker: marker,
-		})
-
-	for pager.More() {
-		resp, err := pager.NextPage(ctx)
-		if err != nil {
-			s.logger.Error("Error reading next page", slog.Any("error", err))
-			break
-		}
-
-		// set the continuation token
-		marker = resp.Marker
-
-		if !s.config.Flat && resp.Segment.BlobPrefixes != nil {
-			for _, prefix := range resp.Segment.BlobPrefixes {
-				s.logger.Debug("Virtual directory", slog.String("prefix", *prefix.Name))
-
-				// recursively list blobs in the prefix
-				s.listBlobsHierarchy(ctx, prefix.Name, nil)
-			}
-		}
-
-		// list blobs in the current page
-		for _, blob := range resp.Segment.BlobItems {
-			resp, err := s.client.DownloadStream(ctx, s.config.Container, *blob.Name, nil)
-			if err != nil {
-				s.logger.Error("Error reading blob", slog.Any("error", err))
-				continue
-			}
-
-			select {
-			// send the blob downstream
-			case s.out <- &BlobStorageObject{
-				Key:  *blob.Name,
-				Data: resp.Body,
-			}:
-			case <-ctx.Done():
-				s.logger.Info("Blob reading terminated", slog.Any("error", ctx.Err()))
-				return
-			}
-		}
-	}
-
-	// retrieve the remainder if the continuation token is available
-	if marker != nil && *marker != "" {
-		s.logger.Info("Continuation token is available", slog.String("marker", *marker))
-		s.listBlobsHierarchy(ctx, prefix, marker)
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+// set the continuation token
+
+// recursively list blobs in the prefix
+
+// list blobs in the current page
+
+// send the blob downstream
+
+// retrieve the remainder if the continuation token is available
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (s *BlobStorageSource) Via(operator streams.Flow) streams.Flow {
-	flow.DoStream(s, operator)
-	return operator
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // Out returns the output channel of the BlobStorageSource connector.
 func (s *BlobStorageSource) Out() <-chan any {
-	return s.out
+	_ = "STUB: not implemented"
+
+	// BlobStorageObject contains details of the Azure Blob storage object.
+	return nil
 }
 
-// BlobStorageObject contains details of the Azure Blob storage object.
 type BlobStorageObject struct {
 	// Key is the object name including any subdirectories.
 	// For example, "directory/file.json".
@@ -174,88 +113,35 @@ var _ streams.Sink = (*BlobStorageSink)(nil)
 // be uploaded to the configured container using their key field as the path.
 func NewBlobStorageSink(ctx context.Context, client *azblob.Client,
 	config *BlobStorageSinkConfig, logger *slog.Logger) *BlobStorageSink {
-
-	if logger == nil {
-		logger = slog.Default()
-	}
-	logger = logger.With(slog.Group("connector",
-		slog.String("name", "azure.blob"),
-		slog.String("type", "sink")))
-
-	if config.Parallelism < 1 {
-		config.Parallelism = 1
-	}
-
-	blobSink := &BlobStorageSink{
-		client: client,
-		config: config,
-		in:     make(chan any, config.Parallelism),
-		done:   make(chan struct{}),
-		logger: logger,
-	}
-
-	// start writing incoming data
-	go blobSink.uploadBlobs(ctx)
-
-	return blobSink
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// start writing incoming data
 
 // uploadBlobs writes incoming stream data elements to Azure Blob storage
 // using the configured parallelism.
 func (s *BlobStorageSink) uploadBlobs(ctx context.Context) {
-	defer close(s.done) // signal data processing completion
-
-	var wg sync.WaitGroup
-	for i := 0; i < s.config.Parallelism; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for data := range s.in {
-				var err error
-				switch object := data.(type) {
-				case BlobStorageObject:
-					err = s.uploadBlob(ctx, &object)
-				case *BlobStorageObject:
-					err = s.uploadBlob(ctx, object)
-				default:
-					s.logger.Error("Unsupported data type",
-						slog.String("type", fmt.Sprintf("%T", object)))
-				}
-
-				if err != nil {
-					s.logger.Error("Error uploading blob",
-						slog.Any("error", err))
-				}
-			}
-		}()
-	}
-
-	// wait for all writers to exit
-	wg.Wait()
-	s.logger.Info("All blob writers exited")
+	_ = "STUB: not implemented"
+	// signal data processing completion
+	return
 }
+
+// wait for all writers to exit
 
 // uploadBlob uploads a single blob to Azure Blob storage.
 func (s *BlobStorageSink) uploadBlob(ctx context.Context, object *BlobStorageObject) error {
-	defer func() {
-		if err := object.Data.Close(); err != nil {
-			s.logger.Warn("Failed to close blob storage object",
-				slog.String("key", object.Key),
-				slog.Any("error", err))
-		}
-	}()
-	_, err := s.client.UploadStream(ctx, s.config.Container, object.Key, object.Data,
-		s.config.UploadOptions)
-	return err
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // In returns the input channel of the BlobStorageSink connector.
 func (s *BlobStorageSink) In() chan<- any {
-	return s.in
+	_ = "STUB: not implemented"
+
+	// AwaitCompletion blocks until the BlobStorageSink connector has completed
+	// processing all the received data.
+	return nil
 }
 
-// AwaitCompletion blocks until the BlobStorageSink connector has completed
-// processing all the received data.
-func (s *BlobStorageSink) AwaitCompletion() {
-	<-s.done
-}
+func (s *BlobStorageSink) AwaitCompletion() { _ = "STUB: not implemented"; return }

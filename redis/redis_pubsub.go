@@ -2,12 +2,10 @@ package redis
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/reugn/go-streams"
-	"github.com/reugn/go-streams/flow"
 )
 
 // PubSubSource represents a Redis Pub/Sub source connector.
@@ -34,66 +32,36 @@ var _ streams.Source = (*PubSubSource)(nil)
 // first element indicates the type of message.
 func NewPubSubSource(ctx context.Context, redisClient *redis.Client,
 	channel string, logger *slog.Logger) (*PubSubSource, error) {
-	pubSub := redisClient.Subscribe(ctx, channel)
-
-	// wait for a confirmation that subscription is created before
-	// publishing anything
-	if _, err := pubSub.Receive(ctx); err != nil {
-		return nil, fmt.Errorf("failed to receive: %w", err)
-	}
-
-	if logger == nil {
-		logger = slog.Default()
-	}
-	logger = logger.With(slog.Group("connector",
-		slog.String("name", "redis.pubsub"),
-		slog.String("type", "source")))
-
-	source := &PubSubSource{
-		redisClient: redisClient,
-		channel:     channel,
-		out:         make(chan any),
-		logger:      logger,
-	}
-
-	// asynchronously consume data and send it downstream
-	go source.process(ctx, pubSub.Channel())
-
-	return source, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// wait for a confirmation that subscription is created before
+// publishing anything
+
+// asynchronously consume data and send it downstream
 
 func (ps *PubSubSource) process(ctx context.Context, ch <-chan *redis.Message) {
-loop:
-	for {
-		select {
-		case <-ctx.Done():
-			break loop
-		// route incoming messages downstream
-		case message := <-ch:
-			ps.out <- message
-		}
-	}
-
-	ps.logger.Info("Closing connector")
-	close(ps.out)
-
-	if err := ps.redisClient.Close(); err != nil {
-		ps.logger.Warn("Error in client.Close", slog.Any("error", err))
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+// route incoming messages downstream
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (ps *PubSubSource) Via(operator streams.Flow) streams.Flow {
-	flow.DoStream(ps, operator)
-	return operator
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // Out returns the output channel of the PubSubSource connector.
 func (ps *PubSubSource) Out() <-chan any {
-	return ps.out
+	_ = "STUB: not implemented"
+
+	// PubSubSink represents a Redis Pub/Sub sink connector.
+	return nil
 }
 
-// PubSubSink represents a Redis Pub/Sub sink connector.
 type PubSubSink struct {
 	redisClient *redis.Client
 	channel     string
@@ -111,55 +79,25 @@ var _ streams.Sink = (*PubSubSink)(nil)
 // the provided redis.Client.
 func NewPubSubSink(ctx context.Context, redisClient *redis.Client,
 	channel string, logger *slog.Logger) *PubSubSink {
-	if logger == nil {
-		logger = slog.Default()
-	}
-	logger = logger.With(slog.Group("connector",
-		slog.String("name", "redis.pubsub"),
-		slog.String("type", "sink")))
-
-	sink := &PubSubSink{
-		redisClient: redisClient,
-		channel:     channel,
-		in:          make(chan any),
-		done:        make(chan struct{}),
-		logger:      logger,
-	}
-
-	// begin processing upstream data
-	go sink.process(ctx)
-
-	return sink
+	_ = "STUB: not implemented"
+	return nil
 }
 
+// begin processing upstream data
+
 func (ps *PubSubSink) process(ctx context.Context) {
-	defer close(ps.done) // signal data processing completion
-
-	for msg := range ps.in {
-		switch message := msg.(type) {
-		case string:
-			if err := ps.redisClient.Publish(ctx, ps.channel, message).Err(); err != nil {
-				ps.logger.Error("Error in client.Publish", slog.Any("error", err))
-			}
-		default:
-			ps.logger.Error("Unsupported message type",
-				slog.String("type", fmt.Sprintf("%T", message)))
-		}
-	}
-
-	ps.logger.Info("Closing connector")
-	if err := ps.redisClient.Close(); err != nil {
-		ps.logger.Warn("Error in client.Close", slog.Any("error", err))
-	}
+	_ = "STUB: not implemented"
+	// signal data processing completion
+	return
 }
 
 // In returns the input channel of the PubSubSink connector.
 func (ps *PubSubSink) In() chan<- any {
-	return ps.in
+	_ = "STUB: not implemented"
+
+	// AwaitCompletion blocks until the PubSubSink connector has completed
+	// processing all the received data.
+	return nil
 }
 
-// AwaitCompletion blocks until the PubSubSink connector has completed
-// processing all the received data.
-func (ps *PubSubSink) AwaitCompletion() {
-	<-ps.done
-}
+func (ps *PubSubSink) AwaitCompletion() { _ = "STUB: not implemented"; return }

@@ -16,25 +16,13 @@ type MockSink struct {
 
 // NewMockSink creates a new MockSink with the given channel.
 func NewMockSink(in chan any, completion chan struct{}) *MockSink {
-	return &MockSink{
-		in:         in,
-		completion: completion,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (m *MockSink) In() chan<- any {
-	return m.in
-}
+func (m *MockSink) In() chan<- any { _ = "STUB: not implemented"; return nil }
 
-func (m *MockSink) AwaitCompletion() {
-	if !m.completed.Load() {
-		if m.completed.CompareAndSwap(false, true) {
-			if m.completion != nil {
-				close(m.completion)
-			}
-		}
-	}
-}
+func (m *MockSink) AwaitCompletion() { _ = "STUB: not implemented"; return }
 
 // MockSinkWithChannelDrain is a mock sink that automatically drains its input channel.
 type MockSinkWithChannelDrain struct {
@@ -42,65 +30,38 @@ type MockSinkWithChannelDrain struct {
 	done chan struct{}
 }
 
-func (m *MockSinkWithChannelDrain) In() chan<- any {
-	return m.in
-}
+func (m *MockSinkWithChannelDrain) In() chan<- any { _ = "STUB: not implemented"; return nil }
 
 func (m *MockSinkWithChannelDrain) AwaitCompletion() {
-	<-m.done
+	_ = "STUB: not implemented"
+
+	// GetChannel returns the receive-only channel for reading data.
+	return
 }
 
-// GetChannel returns the receive-only channel for reading data.
 func (m *MockSinkWithChannelDrain) GetChannel() <-chan any {
-	return m.in
+	_ = "STUB: not implemented"
+
+	// NewMockSinkWithChannelDrain creates a mock sink that drains the channel like real sinks do.
+	return nil
 }
 
-// NewMockSinkWithChannelDrain creates a mock sink that drains the channel like real sinks do.
-func NewMockSinkWithChannelDrain() *MockSinkWithChannelDrain {
-	sink := &MockSinkWithChannelDrain{
-		in:   make(chan any),
-		done: make(chan struct{}),
-	}
-	go func() {
-		defer close(sink.done)
-		for range sink.in {
-			_ = struct{}{}
-		}
-	}()
-	return sink
-}
+func NewMockSinkWithChannelDrain() *MockSinkWithChannelDrain { _ = "STUB: not implemented"; return nil }
 
 // CollectDataFromChannel collects all data from a channel into a slice.
 // If the channel is buffered, we reserve that capacity up front.
-func CollectDataFromChannel(ch <-chan any) []any {
-	received := make([]any, 0, len(ch))
-	for data := range ch {
-		received = append(received, data)
-	}
-	return received
-}
+func CollectDataFromChannel(ch <-chan any) []any { _ = "STUB: not implemented"; return nil }
 
 // CollectDataFromChannelWithMutex collects data from channel using mutex for thread safety.
 func CollectDataFromChannelWithMutex(ch <-chan any, received *[]any, mu *sync.Mutex, done chan struct{}) {
-	defer close(done)
-	for data := range ch {
-		mu.Lock()
-		*received = append(*received, data)
-		mu.Unlock()
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // VerifyChannelClosed checks that a channel is closed within a timeout.
 func VerifyChannelClosed(t *testing.T, ch <-chan any, timeout time.Duration) {
-	t.Helper()
-	select {
-	case _, ok := <-ch:
-		if ok {
-			t.Errorf("Channel should be closed")
-		}
-	case <-time.After(timeout):
-		t.Errorf("Channel should be closed within %v", timeout)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // MockInlet is a mock implementation of an inlet for testing.
@@ -109,10 +70,6 @@ type MockInlet struct {
 }
 
 // NewMockInlet creates a new MockInlet with the given channel.
-func NewMockInlet(in chan any) *MockInlet {
-	return &MockInlet{in: in}
-}
+func NewMockInlet(in chan any) *MockInlet { _ = "STUB: not implemented"; return nil }
 
-func (m *MockInlet) In() chan<- any {
-	return m.in
-}
+func (m *MockInlet) In() chan<- any { _ = "STUB: not implemented"; return nil }

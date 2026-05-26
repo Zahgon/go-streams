@@ -29,47 +29,33 @@ var _ streams.Flow = (*Reduce[any])(nil)
 //
 // reduceFunction combines the current element with the last reduced value.
 func NewReduce[T any](reduceFunction ReduceFunction[T]) *Reduce[T] {
-	reduce := &Reduce[T]{
-		reduceFunction: reduceFunction,
-		in:             make(chan any),
-		out:            make(chan any),
-	}
-
-	// start processing stream elements
-	go reduce.stream()
-
-	return reduce
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// start processing stream elements
 
 // Via asynchronously streams data to the given Flow and returns it.
 func (r *Reduce[T]) Via(flow streams.Flow) streams.Flow {
-	go r.transmit(flow)
-	return flow
+	_ = "STUB: not implemented"
+	return *new(streams.Flow)
 }
 
 // To streams data to the given Sink and blocks until the Sink has completed
 // processing all data.
-func (r *Reduce[T]) To(sink streams.Sink) {
-	r.transmit(sink)
-	sink.AwaitCompletion()
-}
+func (r *Reduce[T]) To(sink streams.Sink) { _ = "STUB: not implemented"; return }
 
 // Out returns the output channel of the Reduce operator.
 func (r *Reduce[T]) Out() <-chan any {
-	return r.out
+	_ = "STUB: not implemented"
+
+	// In returns the input channel of the Reduce operator.
+	return nil
 }
 
-// In returns the input channel of the Reduce operator.
-func (r *Reduce[T]) In() chan<- any {
-	return r.in
-}
+func (r *Reduce[T]) In() chan<- any { _ = "STUB: not implemented"; return nil }
 
-func (r *Reduce[T]) transmit(inlet streams.Inlet) {
-	for element := range r.Out() {
-		inlet.In() <- element
-	}
-	close(inlet.In())
-}
+func (r *Reduce[T]) transmit(inlet streams.Inlet) { _ = "STUB: not implemented"; return }
 
 // stream consumes elements from the input channel, applies the reduceFunction to
 // each element along with the previously reduced value, and emits the updated
@@ -77,15 +63,4 @@ func (r *Reduce[T]) transmit(inlet streams.Inlet) {
 // reduced value. Subsequent elements are combined with the accumulated result.
 // All input elements are assumed to be of type T. The processing is done sequentially,
 // ensuring that the order of accumulation is maintained.
-func (r *Reduce[T]) stream() {
-	var lastReduced any
-	for element := range r.in {
-		if lastReduced == nil {
-			lastReduced = element
-		} else {
-			lastReduced = r.reduceFunction(lastReduced.(T), element.(T))
-		}
-		r.out <- lastReduced
-	}
-	close(r.out)
-}
+func (r *Reduce[T]) stream() { _ = "STUB: not implemented"; return }

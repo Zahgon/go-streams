@@ -3,9 +3,7 @@
 package sysmonitor
 
 import (
-	"fmt"
 	"syscall"
-	"unsafe"
 )
 
 var (
@@ -31,24 +29,16 @@ type windowsMemoryReader struct{}
 
 // newPlatformMemoryReader is the factory entry point.
 func newPlatformMemoryReader(_ FileSystem) ProcessMemoryReader {
-	return &windowsMemoryReader{}
+	_ = "STUB: not implemented"
+	return *new(ProcessMemoryReader)
 }
 
 // Sample returns the current system memory statistics.
 func (w *windowsMemoryReader) Sample() (SystemMemory, error) {
-	var memStatus memoryStatusEx
-	memStatus.dwLength = uint32(unsafe.Sizeof(memStatus))
-
-	// Call GlobalMemoryStatusEx
-	ret, _, err := procGlobalMemoryStatusEx.Call(uintptr(unsafe.Pointer(&memStatus)))
-
-	// If the function fails, the return value is zero.
-	if ret == 0 {
-		return SystemMemory{}, fmt.Errorf("failed to get system memory status via GlobalMemoryStatusEx: %w", err)
-	}
-
-	return SystemMemory{
-		Total:     memStatus.ullTotalPhys,
-		Available: memStatus.ullAvailPhys,
-	}, nil
+	_ = "STUB: not implemented"
+	return *new(SystemMemory), nil
 }
+
+// Call GlobalMemoryStatusEx
+
+// If the function fails, the return value is zero.

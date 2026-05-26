@@ -14,25 +14,14 @@ type options struct {
 }
 
 // makeDefaultOptions returns an options with default values.
-func makeDefaultOptions() options {
-	return options{
-		logger:    slog.Default(),
-		ctx:       context.Background(),
-		ctxCancel: func() {},
-		retryFunc: func(_ context.Context, f func() error) error { return f() },
-	}
-}
+func makeDefaultOptions() options { _ = "STUB: not implemented"; return *new(options) }
 
 // Opt is a functional option type used to configure an options.
 type Opt func(*options)
 
 // WithLogger configures the options with a custom logger.
 // If not specified, the default slog.Default() will be used.
-func WithLogger(logger *slog.Logger) Opt {
-	return func(o *options) {
-		o.logger = logger
-	}
-}
+func WithLogger(logger *slog.Logger) Opt { _ = "STUB: not implemented"; return *new(Opt) }
 
 // WithContext configures the options with a context.
 // Can be customized in source connectors to gracefully stop streaming data when
@@ -40,11 +29,7 @@ func WithLogger(logger *slog.Logger) Opt {
 //
 // Sink connectors can use WithContextCancel to trigger cancellation of the source
 // context upon encountering fatal errors.
-func WithContext(ctx context.Context) Opt {
-	return func(o *options) {
-		o.ctx = ctx
-	}
-}
+func WithContext(ctx context.Context) Opt { _ = "STUB: not implemented"; return *new(Opt) }
 
 // WithContextCancel configures the options with a context cancellation function.
 // This function should be called when a fatal error occurs in the connector, allowing
@@ -54,9 +39,8 @@ func WithContext(ctx context.Context) Opt {
 // should stop producing data.
 // Source connectors should generally ignore this option.
 func WithContextCancel(ctxCancel context.CancelFunc) Opt {
-	return func(o *options) {
-		o.ctxCancel = ctxCancel
-	}
+	_ = "STUB: not implemented"
+	return *new(Opt)
 }
 
 // WithRetryFunc configures the options with a custom retry function.
@@ -67,7 +51,6 @@ func WithContextCancel(ctxCancel context.CancelFunc) Opt {
 // The retry function receives the context and the function to be retried.
 // It should handle the retry logic, respecting the context's cancellation signal.
 func WithRetryFunc(retryFunc func(context.Context, func() error) error) Opt {
-	return func(o *options) {
-		o.retryFunc = retryFunc
-	}
+	_ = "STUB: not implemented"
+	return *new(Opt)
 }

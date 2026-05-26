@@ -37,5 +37,6 @@ type ProcessCPUSampler interface {
 // Automatically selects platform-specific implementation (Linux/Darwin/Windows).
 // Returns error on unsupported platforms or if sampler creation fails.
 func NewCPUSampler(fs FileSystem) (ProcessCPUSampler, error) {
-	return newPlatformCPUSampler(fs)
+	_ = "STUB: not implemented"
+	return *new(ProcessCPUSampler), nil
 }
